@@ -1,7 +1,7 @@
 {
-  "name": "vfx-ai",
+  "name": "RAHUL-AI-MINI",
   "version": "1.0.0",
-  "description": "VFX AI WhatsApp Bot",
+  "description": "RAHUI AI MINI WhatsApp Bot",
   "type": "module",
   "main": "index.js",
   "scripts": {
