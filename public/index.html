@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>VFX AI Studio: Link device</title>
+<link rel="icon" href="/logo.jpg">
+<style>
+:root{--ink:#111018;--violet:#4b2ee6;--gold:#c8973f;--line:#e4e2ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#3a22b8 0,transparent 45%),radial-gradient(circle at 90% 90%,#7a5416 0,transparent 45%),#0b0a14;min-height:100vh;color:#f4f2ff;font:16px/1.5 system-ui,sans-serif;padding:20px}
+main{max-width:420px;margin:auto;text-align:center;padding:20px;border:1px solid #ffffff22;border-radius:28px;background:#ffffff0d;backdrop-filter:blur(14px)}
+.logo{position:relative;overflow:hidden;border-radius:22px;background:#fff;box-shadow:0 0 40px #6a4cff88;animation:rise 1s cubic-bezier(.2,.8,.2,1),float 5s 1s ease-in-out infinite}
+.logo img{width:100%;display:block}
+.logo:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fffc 50%,transparent 60%);transform:translateX(-100%);animation:shine 4s 1s infinite}
+.star{position:absolute;left:88.5%;top:15%;width:54px;height:54px;margin:-27px;z-index:1;background:linear-gradient(90deg,var(--violet),var(--gold));clip-path:polygon(50% 0,56% 44%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 44%);animation:twinkle 2.4s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.9)}}
+@keyframes shine{35%,100%{transform:translateX(100%)}}
+@keyframes twinkle{50%{transform:scale(.5) rotate(90deg);opacity:.5}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}}
+.tabs{display:flex;border:0;background:#0006;border-radius:99px;padding:4px;margin:20px 0 14px}
+.tabs button{flex:1;background:none;border:0;border-radius:99px;padding:11px;font:inherit;color:#fff;cursor:pointer}
+.tabs [aria-pressed=true]{background:linear-gradient(90deg,#5a3cf0,#b8862f);font-weight:700}
+input,textarea{width:100%;padding:13px;margin-bottom:10px;border:1px solid #ffffff30;border-radius:10px;background:#0006;color:#fff;font:inherit}
+textarea{min-height:68px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid #8b73ff}
+.go{width:100%;padding:14px;border:0;border-radius:10px;background:linear-gradient(90deg,#5a3cf0,#b8862f);color:#fff;font:600 16px system-ui;box-shadow:0 8px 24px #5a3cf066;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+#out,#sendOut{font-size:28px;font-weight:700;letter-spacing:5px;margin:14px 0;min-height:42px;cursor:pointer;font-family:ui-monospace,monospace;color:#ffd98a}
+#sendOut{font-size:14px;letter-spacing:0;min-height:20px;cursor:default}
+#out.err,#sendOut.err{font-size:14px;letter-spacing:0;color:#ff9d96}
+#sendOut.ok{color:#86efac}
+ol{text-align:left;color:#c9c5e0;font-size:14px;padding-left:20px}
+#st{margin:14px 0 0;font-size:14px;color:#c9c5e0}
+hr{border:0;border-top:1px solid #ffffff22;margin:18px 0}
+h3{margin:0 0 10px;font-size:15px;color:#e5e2f7}
+</style></head><body><main>
+<div class="logo"><img src="/logo.jpg" alt="VFX AI Studio"><span class="star"></span></div>
+<p id="st">Status check ho raha hai...</p>
+<div class="tabs">
+  <button type="button" data-app="whatsapp" aria-pressed="true">WhatsApp</button>
+  <button type="button" data-app="business" aria-pressed="false">WhatsApp Business</button>
+</div>
+<form id="pairForm">
+  <input id="num" inputmode="tel" placeholder="Number with country code, e.g. 919089659697" required>
+  <input id="key" type="password" placeholder="Pair key" required>
+  <button class="go">Get pairing code</button>
+</form>
+<div id="out" aria-live="polite" title="Click to copy"></div>
+<ol>
+  <li><b class="app">WhatsApp</b> kholo</li>
+  <li>Menu ya Settings me <b>Linked devices</b> par jao</li>
+  <li><b>Link a device</b> → “Link with phone number instead”</li>
+  <li>Upar wala code enter karo</li>
+</ol>
+<hr>
+<h3>Send Test Message (WA / WA Business)</h3>
+<form id="sendForm">
+  <input id="snum" inputmode="tel" placeholder="Recipient number, e.g. 919089659697" required>
+  <textarea id="smsg" placeholder="Hello from VFX AI!" required></textarea>
+  <input id="skey" type="password" placeholder="Pair key (same as above)" required>
+  <button class="go" type="submit">Send Message</button>
+</form>
+<div id="sendOut" aria-live="polite"></div>
+</main><script>
+const $=s=>document.querySelector(s),tabs=document.querySelectorAll('.tabs button');
+let activeApp='whatsapp';
+tabs.forEach(b=>b.onclick=()=>{
+  activeApp=b.dataset.app;
+  tabs.forEach(t=>t.setAttribute('aria-pressed',t===b));
+  $('.app').textContent=b.textContent;
+});
+async function checkStatus(){
+  try{
+    const d=await (await fetch('/health')).json();
+    const label=d.app==='business'?'WhatsApp Business':'WhatsApp';
+    $('#st').textContent=d.connected
+      ?`🟢 Bot online (${label}${d.user?' · '+d.user.split('@')[0]:''})`
+      :`🟡 Bot link hone ka wait kar raha hai (${label})`;
+  }catch{
+    $('#st').textContent='🔴 Server se connect nahi hua';
+  }
+}
+checkStatus();setInterval(checkStatus,8000);
+$('#pairForm').onsubmit=async e=>{
+  e.preventDefault();
+  const o=$('#out'),g=$('#pairForm .go');g.disabled=true;o.className='';o.textContent='…';
+  try{
+    const r=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:$('#num').value,key:$('#key').value,app:activeApp})});
+    const d=await r.json();
+    if(!d.code)throw Error(d.error||'Pairing failed');
+    o.textContent=d.formatted||(d.code.match(/.{1,4}/g)||[d.code]).join('-');
+  }catch(x){o.className='err';o.textContent=x.message}
+  g.disabled=false;
+};
+$('#out').onclick=e=>{if(!e.target.className&&e.target.textContent)navigator.clipboard?.writeText(e.target.textContent.replaceAll('-',''))};
+$('#key').oninput=e=>{$('#skey').value=e.target.value};
+$('#skey').oninput=e=>{$('#key').value=e.target.value};
+$('#sendForm').onsubmit=async e=>{
+  e.preventDefault();
+  const o=$('#sendOut'),g=$('#sendForm .go');g.disabled=true;o.className='';o.textContent='Sending…';
+  try{
+    const keyVal=$('#skey').value||$('#key').value;
+    const r=await fetch('/api/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:$('#snum').value,message:$('#smsg').value,key:keyVal})});
+    const d=await r.json();
+    if(!d.ok)throw Error(d.error||'Send failed');
+    o.className='ok';o.textContent='✅ Sent to '+d.jid.split('@')[0];
+  }catch(x){o.className='err';o.textContent='❌ '+x.message}
+  g.disabled=false;
+};
+</script></body></html>
