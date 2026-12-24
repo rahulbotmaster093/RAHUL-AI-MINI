@@ -72,7 +72,7 @@ export function startWeb({ port, getSock, setTargetApp, requestPairingCodeFor, s
 
                 const digits = String(number || "").replace(/\D/g, "");
                 if (digits.length < 8 || digits.length > 15) {
-                    return json(res, 400, { error: "Country code ke saath number likho (e.g. 919089659697)" });
+                    return json(res, 400, { error: "Country code ke saath number likho (e.g. 919356730236)" });
                 }
                 const sock = getSock();
                 if (!sock) return json(res, 503, { error: "Bot start ho raha hai, thodi der baad try karo" });
