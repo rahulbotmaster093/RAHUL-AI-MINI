@@ -1,1 +1,8 @@
-
+{
+  "pakidev": {
+    "baseUrl": "https://api.pakidev.com/v1",
+    "apiKeyEnv": "PAKIDEV_API_KEY",
+    "header": "x-api-key",
+    "desc": "Pakidev API (channel, fancy, aio, instagram, aiimage, aivideo)"
+  }
+}
