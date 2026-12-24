@@ -2,6 +2,7 @@ import { getApiConfig, callApi } from "../api-config.js";
 
 const MAX_BYTES = 90 * 1024 * 1024;
 const DIV = "────────────────";
+const FOOTER = "powered by rahul master";
 
 function getPakidev() {
     const cfg = getApiConfig("pakidev");
@@ -60,7 +61,8 @@ async function fetchBufferSafe(url, timeoutMs = 120000) {
 
 function formatCard(title, rows = [], footer = "") {
     const lines = [`*${title}*`, DIV, ...rows.filter(Boolean)];
-    if (footer) lines.push(DIV, footer);
+    const finalFooter = [footer, FOOTER].filter(Boolean).join("\n");
+    lines.push(DIV, finalFooter);
     return lines.join("\n");
 }
 
@@ -79,7 +81,7 @@ async function sendFromMediaResult({ sock, jid, msg, reply, res, title, botName,
         const type = guessMediaType("", "", res.contentType) || defaultType;
         const payload = type === "audio"
             ? { audio: res.buffer, mimetype: res.contentType || "audio/mpeg" }
-            : { [type]: res.buffer, caption: formatCard(title, [`• *By:* ${botName}`]) };
+            : { [type]: res.buffer, caption: formatCard(title, [`• *By:* ${botName || "RAHUL AI MINI"}`]) };
         await sock.sendMessage(jid, payload, { quoted: msg });
         return true;
     }
@@ -95,7 +97,7 @@ async function sendFromMediaResult({ sock, jid, msg, reply, res, title, botName,
         const buffer = Buffer.from(cleanB64, "base64");
         await sock.sendMessage(jid, {
             image: buffer,
-            caption: formatCard(title, [`• *By:* ${botName}`]),
+            caption: formatCard(title, [`• *By:* ${botName || "RAHUL AI MINI"}`]),
         }, { quoted: msg });
         return true;
     }
@@ -113,7 +115,7 @@ async function sendFromMediaResult({ sock, jid, msg, reply, res, title, botName,
     const rows = [];
     if (mediaTitle) rows.push(`• *Title:* ${mediaTitle.slice(0, 120)}`);
     rows.push(`• *Type:* ${type.toUpperCase()}`);
-    rows.push(`• *By:* ${botName}`);
+    rows.push(`• *By:* ${botName || "RAHUL AI MINI"}`);
 
     const content = type === "audio"
         ? { audio: buffer, mimetype: mime.startsWith("audio/") ? mime : "audio/mpeg" }
@@ -130,6 +132,7 @@ const chreact = {
     category: "CHANNEL",
     desc: "React to WA channel post",
     async run({ query, reply, prefix, botName }) {
+        const name = botName || "RAHUL AI MINI";
         if (!query || !/whatsapp\.com\/channel\//i.test(query)) {
             return reply(formatCard("CHANNEL REACT", [
                 `• *Usage:* ${prefix}chreact <channel_post_url>`,
@@ -147,9 +150,9 @@ const chreact = {
                 d?.reaction || d?.emoji ? `• *Reaction:* ${d.reaction || d.emoji}` : "",
                 `• *URL:* ${query}`,
             ];
-            await reply(formatCard(`${botName} · CHANNEL REACT`, rows));
+            await reply(formatCard(`${name} · CHANNEL REACT`, rows));
         } catch (err) {
-            await reply(`❌ *chreact failed:* ${err.message}`);
+            await reply(`❌ *chreact failed:* ${err.message}\n${FOOTER}`);
         }
     },
 };
@@ -161,6 +164,7 @@ const wach = {
     category: "CHANNEL",
     desc: "WhatsApp channel info",
     async run({ sock, jid, msg, query, reply, prefix, botName }) {
+        const name = botName || "RAHUL AI MINI";
         if (!query || !/whatsapp\.com\/channel\//i.test(query)) {
             return reply(formatCard("WA CHANNEL INFO", [
                 `• *Usage:* ${prefix}wach <channel_url>`,
@@ -174,7 +178,7 @@ const wach = {
             const d = res.data?.data ?? res.data ?? {};
             const desc = String(d.description || "").trim();
             const shortDesc = desc.length > 350 ? desc.slice(0, 350) + "…" : desc;
-            const caption = formatCard(`${botName} · WA CHANNEL`, [
+            const caption = formatCard(`${name} · WA CHANNEL`, [
                 d.name ? `• *Name:* ${d.name}` : "",
                 d.followers ? `• *Followers:* ${d.followers}` : "",
                 d.code ? `• *Code:* ${d.code}` : "",
@@ -189,7 +193,7 @@ const wach = {
             }
             await reply(caption);
         } catch (err) {
-            await reply(`❌ *wach failed:* ${err.message}`);
+            await reply(`❌ *wach failed:* ${err.message}\n${FOOTER}`);
         }
     },
 };
@@ -201,10 +205,11 @@ const fancy = {
     category: "TOOLS",
     desc: "Stylish unicode fonts",
     async run({ query, reply, prefix, botName }) {
+        const name = botName || "RAHUL AI MINI";
         if (!query) {
             return reply(formatCard("FANCY TEXT", [
                 `• *Usage:* ${prefix}fancy <text>`,
-                `• *Example:* ${prefix}fancy VFX AI`,
+                `• *Example:* ${prefix}fancy RAHUL AI MINI`,
             ]));
         }
         try {
@@ -219,9 +224,9 @@ const fancy = {
                 const nice = label.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
                 return `${i + 1}. *${nice}*\n   ${val}`;
             });
-            await reply(formatCard(`${botName} · FANCY TEXT`, lines, `Input: ${query}`));
+            await reply(formatCard(`${name} · FANCY TEXT`, lines, `Input: ${query}`));
         } catch (err) {
-            await reply(`❌ *fancy failed:* ${err.message}`);
+            await reply(`❌ *fancy failed:* ${err.message}\n${FOOTER}`);
         }
     },
 };
@@ -233,6 +238,7 @@ const aio = {
     category: "DOWNLOAD",
     desc: "All-in-one downloader",
     async run({ sock, jid, msg, query, reply, prefix, botName }) {
+        const name = botName || "RAHUL AI MINI";
         if (!query || !/^https?:\/\//i.test(query)) {
             return reply(formatCard("AIO DOWNLOADER", [
                 `• *Usage:* ${prefix}aio <link>`,
@@ -243,13 +249,13 @@ const aio = {
         try {
             const res = await pakidevGet("aio", { url: query }, 90000);
             const sent = await sendFromMediaResult({
-                sock, jid, msg, reply, res, title: `${botName} · AIO`, botName, defaultType: "video",
+                sock, jid, msg, reply, res, title: `${name} · AIO`, botName: name, defaultType: "video",
             });
             if (!sent) {
-                await reply(formatCard(`${botName} · AIO`, [JSON.stringify(res.data?.data ?? res.data, null, 2).slice(0, 1200)]));
+                await reply(formatCard(`${name} · AIO`, [JSON.stringify(res.data?.data ?? res.data, null, 2).slice(0, 1200)]));
             }
         } catch (err) {
-            await reply(`❌ *aio failed:* ${err.message}`);
+            await reply(`❌ *aio failed:* ${err.message}\n${FOOTER}`);
         }
     },
 };
@@ -261,6 +267,7 @@ const instagram = {
     category: "DOWNLOAD",
     desc: "IG reel/post (Pakidev)",
     async run({ sock, jid, msg, query, reply, prefix, botName }) {
+        const name = botName || "RAHUL AI MINI";
         if (!query || !/instagram\.com/i.test(query)) {
             return reply(formatCard("INSTAGRAM DL", [
                 `• *Usage:* ${prefix}instagram <ig_url>`,
@@ -271,13 +278,13 @@ const instagram = {
         try {
             const res = await pakidevGet("instagram", { url: query }, 90000);
             const sent = await sendFromMediaResult({
-                sock, jid, msg, reply, res, title: `${botName} · INSTAGRAM`, botName, defaultType: "video",
+                sock, jid, msg, reply, res, title: `${name} · INSTAGRAM`, botName: name, defaultType: "video",
             });
             if (!sent) {
-                await reply(formatCard(`${botName} · INSTAGRAM`, [JSON.stringify(res.data?.data ?? res.data, null, 2).slice(0, 1200)]));
+                await reply(formatCard(`${name} · INSTAGRAM`, [JSON.stringify(res.data?.data ?? res.data, null, 2).slice(0, 1200)]));
             }
         } catch (err) {
-            await reply(`❌ *instagram failed:* ${err.message}`);
+            await reply(`❌ *instagram failed:* ${err.message}\n${FOOTER}`);
         }
     },
 };
@@ -289,6 +296,7 @@ const aiimage = {
     category: "AI",
     desc: "Generate AI image",
     async run({ sock, jid, msg, query, reply, prefix, botName }) {
+        const name = botName || "RAHUL AI MINI";
         if (!query) {
             return reply(formatCard("AI IMAGE", [
                 `• *Usage:* ${prefix}aiimage <prompt>`,
@@ -299,13 +307,13 @@ const aiimage = {
         try {
             const res = await pakidevGet("aiimage", { prompt: query }, 120000);
             const sent = await sendFromMediaResult({
-                sock, jid, msg, reply, res, title: `${botName} · AI IMAGE`, botName, defaultType: "image",
+                sock, jid, msg, reply, res, title: `${name} · AI IMAGE`, botName: name, defaultType: "image",
             });
             if (!sent) {
-                await reply(formatCard(`${botName} · AI IMAGE`, [`• *Prompt:* ${query}`, JSON.stringify(res.data?.data ?? res.data).slice(0, 1000)]));
+                await reply(formatCard(`${name} · AI IMAGE`, [`• *Prompt:* ${query}`, JSON.stringify(res.data?.data ?? res.data).slice(0, 1000)]));
             }
         } catch (err) {
-            await reply(`❌ *aiimage failed:* ${err.message}`);
+            await reply(`❌ *aiimage failed:* ${err.message}\n${FOOTER}`);
         }
     },
 };
@@ -317,6 +325,7 @@ const aivideo = {
     category: "AI",
     desc: "Generate AI video job",
     async run({ sock, jid, msg, query, reply, prefix, botName }) {
+        const name = botName || "RAHUL AI MINI";
         if (!query) {
             return reply(formatCard("AI VIDEO", [
                 `• *Usage:* ${prefix}aivideo <prompt>`,
@@ -328,7 +337,7 @@ const aivideo = {
             const res = await pakidevGet("aivideo", { prompt: query }, 120000);
             if (res.kind === "media" || findFirstUrl(res.data?.data ?? res.data, [/\.(mp4|mov|webm)(\?|$)/i])) {
                 const sent = await sendFromMediaResult({
-                    sock, jid, msg, reply, res, title: `${botName} · AI VIDEO`, botName, defaultType: "video",
+                    sock, jid, msg, reply, res, title: `${name} · AI VIDEO`, botName: name, defaultType: "video",
                 });
                 if (sent) return;
             }
@@ -341,9 +350,9 @@ const aivideo = {
                 jobId ? `• *Job ID:* \`${jobId}\`` : "",
             ];
             const footer = jobId ? `Check status:\n${prefix}aivstatus ${jobId}` : "";
-            await reply(formatCard(`${botName} · AI VIDEO`, rows, footer));
+            await reply(formatCard(`${name} · AI VIDEO`, rows, footer));
         } catch (err) {
-            await reply(`❌ *aivideo failed:* ${err.message}`);
+            await reply(`❌ *aivideo failed:* ${err.message}\n${FOOTER}`);
         }
     },
 };
@@ -355,6 +364,7 @@ const aivstatus = {
     category: "AI",
     desc: "Check AI video status",
     async run({ sock, jid, msg, query, reply, prefix, botName }) {
+        const name = botName || "RAHUL AI MINI";
         const jobId = query.trim();
         if (!jobId) {
             return reply(formatCard("AI VIDEO STATUS", [
@@ -366,7 +376,7 @@ const aivstatus = {
             const res = await pakidevGet("aivideo/status", { id: jobId }, 60000);
             if (res.kind === "media") {
                 await sendFromMediaResult({
-                    sock, jid, msg, reply, res, title: `${botName} · AI VIDEO`, botName, defaultType: "video",
+                    sock, jid, msg, reply, res, title: `${name} · AI VIDEO`, botName: name, defaultType: "video",
                 });
                 return;
             }
@@ -377,7 +387,7 @@ const aivstatus = {
 
             if (mediaUrl && /done|complete|success|ready/i.test(status)) {
                 const sent = await sendFromMediaResult({
-                    sock, jid, msg, reply, res, title: `${botName} · AI VIDEO`, botName, defaultType: "video",
+                    sock, jid, msg, reply, res, title: `${name} · AI VIDEO`, botName: name, defaultType: "video",
                 });
                 if (sent) return;
             }
@@ -389,9 +399,9 @@ const aivstatus = {
                 d.message ? `• *Note:* ${d.message}` : "",
             ];
             const footer = !mediaUrl ? `Retry: ${prefix}aivstatus ${jobId}` : "";
-            await reply(formatCard(`${botName} · AI VIDEO STATUS`, rows, footer));
+            await reply(formatCard(`${name} · AI VIDEO STATUS`, rows, footer));
         } catch (err) {
-            await reply(`❌ *aivstatus failed:* ${err.message}`);
+            await reply(`❌ *aivstatus failed:* ${err.message}\n${FOOTER}`);
         }
     },
 };
