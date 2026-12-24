@@ -61,7 +61,7 @@ export function renderMenu({
     style = 1,
     size = "default",
     themeName = "",
-    name = "VFX AI",
+    name = "RAHUL AI MINI",
     owner = "OWNER",
     user = "",
     mode = "public",
