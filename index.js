@@ -47,19 +47,20 @@ const cliPairIdx = process.argv.indexOf("--pair");
 const CLI_PAIR_NUMBER = (cliPairIdx !== -1 ? process.argv[cliPairIdx + 1] : process.env.PAIR_NUMBER || "").replace(/\D/g, "");
 const CLI_PAIR_APP = String(process.env.PAIR_APP || "whatsapp").toLowerCase() === "business" ? "business" : "whatsapp";
 
-// ===================== CONFIG (VFX AI) =====================
+// ===================== CONFIG (RAHUL AI MINI) =====================
 const CONFIG = {
-    BOT_NAME: "VFX AI",
-    OWNER_NAME: "SOURAJITVFX",
+    BOT_NAME: "RAHUL AI MINI",
+    OWNER_NAME: "RAHUL MASTER",
+    FOOTER: "powered by rahul master",
     PREFIX: ".",
-    MENU_IMAGE: path.join(import.meta.dirname, "public", "logo.jpg"),
-    STARTUP_IMAGE: path.join(import.meta.dirname, "public", "logo.jpg"),
+    MENU_IMAGE: "https://sam-cdn.zone.id/files/auK2ZZqdOB.jpg",
+    STARTUP_IMAGE: "https://sam-cdn.zone.id/files/auK2ZZqdOB.jpg",
     PORT: Number(process.env.PORT || 8000),
     // Session is kept strictly in environment variables (never hardcoded in source)
     SESSION_ID: String(process.env.SESSION_ID || "").trim(),
-    PAIR_API_URL: String(process.env.PAIR_API_URL || "https://vfx-ai-pair.onrender.com/pair").replace(/\/+$/, ""),
-    SETTINGS_FILE: path.join(os.tmpdir(), "vfx-ai-settings.json"),
-    AUTH_DIR: path.join(os.tmpdir(), "vfx-ai-auth"),
+    PAIR_API_URL: String(process.env.PAIR_API_URL || "https://rahul-ai-mini-pair.onrender.com/pair").replace(/\/+$/, ""),
+    SETTINGS_FILE: path.join(os.tmpdir(), "rahul-ai-mini-settings.json"),
+    AUTH_DIR: path.join(os.tmpdir(), "rahul-ai-mini-auth"),
 };
 
 const DEFAULT_SETTINGS = {
@@ -165,6 +166,8 @@ function startHealthServer() {
         status: () => ({
             status: "ok",
             bot: CONFIG.BOT_NAME,
+            owner: CONFIG.OWNER_NAME,
+            footer: CONFIG.FOOTER,
             connected: isConnected,
             registered: Boolean(activeSock?.authState?.creds?.registered),
             user: activeSock?.user?.id ? normalizeJid(activeSock.user.id) : null,
@@ -224,13 +227,6 @@ function waitForSocketReady(sock, timeoutMs = 15000) {
     });
 }
 
-function readLocalImageBuffer(filePath) {
-    try {
-        if (filePath && fs.existsSync(filePath)) return fs.readFileSync(filePath);
-    } catch {}
-    return null;
-}
-
 function extractViewOnceMedia(rawMessage) {
     if (!rawMessage) return null;
     let container = rawMessage;
@@ -277,13 +273,14 @@ function buildViewOncePayload(info, buffer, extraNote = "") {
     const capParts = [];
     if (info.caption) capParts.push(info.caption);
     if (extraNote) capParts.push(extraNote);
+    capParts.push(CONFIG.FOOTER);
     const caption = capParts.join("\n\n");
 
     if (info.type === "image") {
-        return { image: buffer, mimetype: info.mimetype, caption: caption || `🔓 *${CONFIG.BOT_NAME}* — View Once` };
+        return { image: buffer, mimetype: info.mimetype, caption: caption || `🔓 *${CONFIG.BOT_NAME}* — View Once\n${CONFIG.FOOTER}` };
     }
     if (info.type === "video") {
-        return { video: buffer, mimetype: info.mimetype, caption: caption || `🔓 *${CONFIG.BOT_NAME}* — View Once` };
+        return { video: buffer, mimetype: info.mimetype, caption: caption || `🔓 *${CONFIG.BOT_NAME}* — View Once\n${CONFIG.FOOTER}` };
     }
     return { audio: buffer, mimetype: info.mimetype, ptt: info.ptt };
 }
@@ -454,12 +451,13 @@ function buildMenuByStyle(styleNum, sizeOverride = null, user = "") {
     for (const [cmdName, p] of plugins.entries()) {
         if (p?.desc && !descriptions[cmdName]) descriptions[cmdName] = p.desc;
     }
-    return renderMenu({
+    const baseMenu = renderMenu({
         style: styleNum,
         size: sizeOverride || settings.menuSize,
         themeName: getMenuTheme(styleNum).name,
         name: CONFIG.BOT_NAME,
         owner: CONFIG.OWNER_NAME,
+        footer: CONFIG.FOOTER,
         user,
         mode: settings.mode,
         uptime: formatUptime(Date.now() - startTime),
@@ -472,6 +470,7 @@ function buildMenuByStyle(styleNum, sizeOverride = null, user = "") {
         categories: pluginCategories,
         descriptions,
     });
+    return `${baseMenu}\n\n${CONFIG.FOOTER}`;
 }
 
 function buildSettingsText() {
@@ -479,6 +478,7 @@ function buildSettingsText() {
     return [
         `⚙️ *${CONFIG.BOT_NAME} SETTINGS*`,
         `━━━━━━━━━━━━━━━━━━━━`,
+        `• *Owner:* ${CONFIG.OWNER_NAME}`,
         `• *Mode:* ${settings.mode.toUpperCase()}`,
         `• *Menu Style:* #${settings.menuStyle} / 100`,
         `• *Menu Size:* ${settings.menuSize.toUpperCase()}`,
@@ -490,6 +490,7 @@ function buildSettingsText() {
         `• *AntiViewOnce:* ${flag(settings.antiviewonce)}`,
         `━━━━━━━━━━━━━━━━━━━━`,
         `Use \`${CONFIG.PREFIX}<feature> on|off\` to toggle.`,
+        CONFIG.FOOTER,
     ].join("\n");
 }
 
@@ -619,15 +620,11 @@ async function startBot() {
                             `🎨 Menu Style: #${settings.menuStyle}/100 (${settings.menuSize})`,
                             `⚙️ Mode: ${settings.mode.toUpperCase()}`,
                             `Type *${CONFIG.PREFIX}menu* to start.`,
+                            CONFIG.FOOTER,
                         ].join("\n");
 
-                        const imgBuf = readLocalImageBuffer(CONFIG.STARTUP_IMAGE);
                         try {
-                            if (imgBuf) {
-                                await sock.sendMessage(ownerJid, { image: imgBuf, caption });
-                            } else {
-                                await sock.sendMessage(ownerJid, { text: caption });
-                            }
+                            await sock.sendMessage(ownerJid, { image: { url: CONFIG.STARTUP_IMAGE }, caption });
                         } catch {
                             await sock.sendMessage(ownerJid, { text: caption }).catch(() => {});
                         }
@@ -745,7 +742,7 @@ async function startBot() {
                     }
                 } catch (err) {
                     await sock.sendMessage(remoteJid, {
-                        text: `❌ Status media send failed: ${err?.message || "error"}`,
+                        text: `❌ Status media send failed: ${err?.message || "error"}\n${CONFIG.FOOTER}`,
                     }, { quoted: msg }).catch(() => {});
                 }
                 return;
@@ -754,7 +751,7 @@ async function startBot() {
             // 4) Auto BGM (when enabled in chat)
             if (!isStatus && settings.autobgm && !body.startsWith(CONFIG.PREFIX) && !msg.key.fromMe) {
                 if (Math.random() < 0.15) {
-                    await sock.sendMessage(remoteJid, { text: `🎵 *${CONFIG.BOT_NAME}* AutoBGM active!` }).catch(() => {});
+                    await sock.sendMessage(remoteJid, { text: `🎵 *${CONFIG.BOT_NAME}* AutoBGM active!\n${CONFIG.FOOTER}` }).catch(() => {});
                 }
             }
 
@@ -767,7 +764,7 @@ async function startBot() {
                         if (media?.buffer) {
                             await sock.sendMessage(remoteJid, {
                                 video: media.buffer,
-                                caption: `📥 *${CONFIG.BOT_NAME}* AutoDL`,
+                                caption: `📥 *${CONFIG.BOT_NAME}* AutoDL\n${CONFIG.FOOTER}`,
                             }, { quoted: msg });
 
                             const mp3Buf = await convertVideoToMp3(media.buffer);
@@ -804,9 +801,9 @@ async function startBot() {
             const plugin = plugins.get(cmd);
             if (plugin) {
                 try {
-                    await plugin.run({ sock, jid: remoteJid, msg, query, args, reply, isOwner, prefix: CONFIG.PREFIX, botName: CONFIG.BOT_NAME });
+                    await plugin.run({ sock, jid: remoteJid, msg, query, args, reply, isOwner, prefix: CONFIG.PREFIX, botName: CONFIG.BOT_NAME, ownerName: CONFIG.OWNER_NAME, footer: CONFIG.FOOTER });
                 } catch (err) {
-                    await reply(`❌ ${cmd}: ${err.message}`).catch(() => {});
+                    await reply(`❌ ${cmd}: ${err.message}\n${CONFIG.FOOTER}`).catch(() => {});
                 }
                 return;
             }
@@ -818,13 +815,8 @@ async function startBot() {
                     if (settings.menuSize === "small") {
                         await reply(text);
                     } else {
-                        const imgBuf = readLocalImageBuffer(CONFIG.MENU_IMAGE);
                         try {
-                            if (imgBuf) {
-                                await sock.sendMessage(remoteJid, { image: imgBuf, caption: text }, { quoted: msg });
-                            } else {
-                                await reply(text);
-                            }
+                            await sock.sendMessage(remoteJid, { image: { url: CONFIG.MENU_IMAGE }, caption: text }, { quoted: msg });
                         } catch {
                             await reply(text);
                         }
@@ -836,13 +828,8 @@ async function startBot() {
                     const senderName = typeof msg.pushName === "string" ? msg.pushName.trim() : "";
                     const style2 = ((settings.menuStyle % 100) + 1);
                     const text = buildMenuByStyle(style2, "big", senderName);
-                    const imgBuf = readLocalImageBuffer(CONFIG.MENU_IMAGE);
                     try {
-                        if (imgBuf) {
-                            await sock.sendMessage(remoteJid, { image: imgBuf, caption: text }, { quoted: msg });
-                        } else {
-                            await reply(text);
-                        }
+                        await sock.sendMessage(remoteJid, { image: { url: CONFIG.MENU_IMAGE }, caption: text }, { quoted: msg });
                     } catch {
                         await reply(text);
                     }
@@ -852,30 +839,30 @@ async function startBot() {
                 case "menustyle": {
                     const arg = (args[0] || "").toLowerCase();
                     if (!arg) {
-                        return reply(`Current: #${settings.menuStyle}/100. Usage: ${CONFIG.PREFIX}menustyle <1-100|random>`);
+                        return reply(`Current: #${settings.menuStyle}/100. Usage: ${CONFIG.PREFIX}menustyle <1-100|random>\n${CONFIG.FOOTER}`);
                     }
                     if (arg === "random") {
                         settings.menuStyle = Math.floor(Math.random() * 100) + 1;
                     } else {
                         const num = Number(arg);
                         if (!Number.isInteger(num) || num < 1 || num > 100) {
-                            return reply(`Choose between 1 and 100 (or random).`);
+                            return reply(`Choose between 1 and 100 (or random).\n${CONFIG.FOOTER}`);
                         }
                         settings.menuStyle = num;
                     }
                     saveSettings(settings);
-                    await reply(`✅ Menu style set to *#${settings.menuStyle}* (${getMenuTheme(settings.menuStyle).name})`);
+                    await reply(`✅ Menu style set to *#${settings.menuStyle}* (${getMenuTheme(settings.menuStyle).name})\n${CONFIG.FOOTER}`);
                     break;
                 }
 
                 case "menusize": {
                     const sz = (args[0] || "").toLowerCase();
                     if (!["small", "default", "big"].includes(sz)) {
-                        return reply(`Usage: ${CONFIG.PREFIX}menusize small | default | big`);
+                        return reply(`Usage: ${CONFIG.PREFIX}menusize small | default | big\n${CONFIG.FOOTER}`);
                     }
                     settings.menuSize = sz;
                     saveSettings(settings);
-                    await reply(`✅ Menu size set to *${sz.toUpperCase()}*`);
+                    await reply(`✅ Menu size set to *${sz.toUpperCase()}*\n${CONFIG.FOOTER}`);
                     break;
                 }
 
@@ -886,11 +873,11 @@ async function startBot() {
                     const ctx = unwrapMessage(msg.message)?.extendedTextMessage?.contextInfo;
                     const quotedMsg = ctx?.quotedMessage;
                     if (!quotedMsg) {
-                        return reply(`Reply to a *View Once* photo/video/audio with *${CONFIG.PREFIX}vv*\n(Use *${CONFIG.PREFIX}vv dm* to send privately to owner)`);
+                        return reply(`Reply to a *View Once* photo/video/audio with *${CONFIG.PREFIX}vv*\n(Use *${CONFIG.PREFIX}vv dm* to send privately to owner)\n${CONFIG.FOOTER}`);
                     }
                     const vo = extractViewOnceMedia(quotedMsg);
                     if (!vo) {
-                        return reply(`❌ Replied message View Once media nahi hai.`);
+                        return reply(`❌ Replied message View Once media nahi hai.\n${CONFIG.FOOTER}`);
                     }
                     try {
                         const buf = await downloadMediaBuffer(vo.message, vo.type);
@@ -899,10 +886,10 @@ async function startBot() {
                         const payload = buildViewOncePayload(vo, buf, toDm ? `🔓 *${CONFIG.BOT_NAME}* — View Once (Saved)` : "");
                         await sock.sendMessage(targetJid, payload, toDm ? {} : { quoted: msg });
                         if (toDm && targetJid !== remoteJid) {
-                            await reply(`✅ View Once media saved to owner DM.`);
+                            await reply(`✅ View Once media saved to owner DM.\n${CONFIG.FOOTER}`);
                         }
                     } catch (err) {
-                        await reply(`❌ View Once reveal failed: ${err?.message || "error"}`);
+                        await reply(`❌ View Once reveal failed: ${err?.message || "error"}\n${CONFIG.FOOTER}`);
                     }
                     break;
                 }
@@ -913,7 +900,7 @@ async function startBot() {
                         unwrapMessage(quotedCtx)?.videoMessage ||
                         unwrapMessage(msg.message)?.videoMessage;
                     if (!quotedVideo) {
-                        return reply(`Reply to a video with ${CONFIG.PREFIX}mp3`);
+                        return reply(`Reply to a video with ${CONFIG.PREFIX}mp3\n${CONFIG.FOOTER}`);
                     }
                     try {
                         const stream = await downloadContentFromMessage(quotedVideo, "video");
@@ -922,7 +909,7 @@ async function startBot() {
                         const videoBuf = Buffer.concat(chunks);
                         const mp3Buf = await convertVideoToMp3(videoBuf);
                         if (!mp3Buf) {
-                            return reply("❌ MP3 conversion failed (check ffmpeg).");
+                            return reply(`❌ MP3 conversion failed (check ffmpeg).\n${CONFIG.FOOTER}`);
                         }
                         await sock.sendMessage(remoteJid, {
                             audio: mp3Buf,
@@ -930,7 +917,7 @@ async function startBot() {
                             ptt: false,
                         }, { quoted: msg });
                     } catch (err) {
-                        await reply(`❌ MP3 error: ${err?.message || "error"}`);
+                        await reply(`❌ MP3 error: ${err?.message || "error"}\n${CONFIG.FOOTER}`);
                     }
                     break;
                 }
@@ -945,9 +932,9 @@ async function startBot() {
                     const sent = await reply("🏓 Pinging...");
                     const lat = Date.now() - t0;
                     await sock.sendMessage(remoteJid, {
-                        text: `⚡ *${CONFIG.BOT_NAME} Pong!*\n📶 Speed: *${lat}ms*`,
+                        text: `⚡ *${CONFIG.BOT_NAME} Pong!*\n📶 Speed: *${lat}ms*\n${CONFIG.FOOTER}`,
                         edit: sent?.key,
-                    }).catch(() => reply(`⚡ *${CONFIG.BOT_NAME} Pong!*\n📶 Speed: *${lat}ms*`));
+                    }).catch(() => reply(`⚡ *${CONFIG.BOT_NAME} Pong!*\n📶 Speed: *${lat}ms*\n${CONFIG.FOOTER}`));
                     break;
                 }
 
@@ -955,11 +942,13 @@ async function startBot() {
                     const mem = (process.memoryUsage().rss / 1024 / 1024).toFixed(1);
                     await reply(
                         `🛰️ *${CONFIG.BOT_NAME} DIAGNOSTICS*\n` +
+                        `• Owner: ${CONFIG.OWNER_NAME}\n` +
                         `• Uptime: ${formatUptime(Date.now() - startTime)}\n` +
                         `• RAM: ${mem} MB\n` +
                         `• Mode: ${settings.mode.toUpperCase()}\n` +
                         `• Menu: #${settings.menuStyle} (${settings.menuSize})\n` +
-                        `• Prefix: ${CONFIG.PREFIX}`
+                        `• Prefix: ${CONFIG.PREFIX}\n` +
+                        `${CONFIG.FOOTER}`
                     );
                     break;
                 }
@@ -967,11 +956,11 @@ async function startBot() {
                 case "mode": {
                     const nextMode = (args[0] || "").toLowerCase();
                     if (!["public", "private"].includes(nextMode)) {
-                        return reply(`Usage: ${CONFIG.PREFIX}mode public | private`);
+                        return reply(`Usage: ${CONFIG.PREFIX}mode public | private\n${CONFIG.FOOTER}`);
                     }
                     settings.mode = nextMode;
                     saveSettings(settings);
-                    await reply(`✅ Mode set to *${nextMode.toUpperCase()}*`);
+                    await reply(`✅ Mode set to *${nextMode.toUpperCase()}*\n${CONFIG.FOOTER}`);
                     break;
                 }
 
@@ -983,7 +972,7 @@ async function startBot() {
                 case "antiviewonce": {
                     const stateArg = (args[0] || "").toLowerCase();
                     if (!["on", "off"].includes(stateArg)) {
-                        return reply(`Usage: ${CONFIG.PREFIX}${cmd} on | off`);
+                        return reply(`Usage: ${CONFIG.PREFIX}${cmd} on | off\n${CONFIG.FOOTER}`);
                     }
                     settings[cmd] = stateArg === "on";
                     saveSettings(settings);
@@ -991,13 +980,13 @@ async function startBot() {
                     if (cmd === "alwaysonline") {
                         await sock.sendPresenceUpdate(settings.alwaysonline ? "available" : "unavailable").catch(() => {});
                     }
-                    await reply(`✅ *${cmd}* is now *${stateArg.toUpperCase()}*`);
+                    await reply(`✅ *${cmd}* is now *${stateArg.toUpperCase()}*\n${CONFIG.FOOTER}`);
                     break;
                 }
 
                 case "play":
                 case "song": {
-                    if (!query) return reply(`Usage: ${CONFIG.PREFIX}${cmd} <song name>`);
+                    if (!query) return reply(`Usage: ${CONFIG.PREFIX}${cmd} <song name>\n${CONFIG.FOOTER}`);
                     await reply(`🎶 Searching *${query}* on ${CONFIG.BOT_NAME}...`);
                     try {
                         const searchUrl = `https://yt-search-api.vercel.app/api?q=${encodeURIComponent(query)}`;
@@ -1005,27 +994,27 @@ async function startBot() {
                         const j = await r.json().catch(() => ({}));
                         const top = j?.results?.[0] || j?.data?.[0];
                         if (!top?.url) {
-                            return reply(`🔎 Found query: *${query}* (Configure audio API for direct MP3 stream).`);
+                            return reply(`🔎 Found query: *${query}* (Configure audio API for direct MP3 stream).\n${CONFIG.FOOTER}`);
                         }
                         await sock.sendMessage(remoteJid, {
-                            text: `🎧 *${top.title || query}*\n🔗 ${top.url}`,
+                            text: `🎧 *${top.title || query}*\n🔗 ${top.url}\n${CONFIG.FOOTER}`,
                         }, { quoted: msg });
                     } catch {
-                        await reply(`❌ Could not fetch *${query}* right now.`);
+                        await reply(`❌ Could not fetch *${query}* right now.\n${CONFIG.FOOTER}`);
                     }
                     break;
                 }
 
                 case "image": {
-                    if (!query) return reply(`Usage: ${CONFIG.PREFIX}image <prompt>`);
+                    if (!query) return reply(`Usage: ${CONFIG.PREFIX}image <prompt>\n${CONFIG.FOOTER}`);
                     const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(query)}?nologo=true`;
                     try {
                         await sock.sendMessage(remoteJid, {
                             image: { url: imgUrl },
-                            caption: `🖼️ *${CONFIG.BOT_NAME}* — ${query}`,
+                            caption: `🖼️ *${CONFIG.BOT_NAME}* — ${query}\n${CONFIG.FOOTER}`,
                         }, { quoted: msg });
                     } catch {
-                        await reply(`❌ Image generation failed for: ${query}`);
+                        await reply(`❌ Image generation failed for: ${query}\n${CONFIG.FOOTER}`);
                     }
                     break;
                 }
@@ -1035,20 +1024,20 @@ async function startBot() {
                     const targetNum = args[0] || "";
                     const textToSend = args.slice(1).join(" ").trim();
                     if (!targetNum || !textToSend) {
-                        return reply(`Usage: ${CONFIG.PREFIX}send <number> <message>`);
+                        return reply(`Usage: ${CONFIG.PREFIX}send <number> <message>\n${CONFIG.FOOTER}`);
                     }
                     try {
                         const targetJid = await resolveRecipientJid(sock, targetNum);
                         await sock.sendMessage(targetJid, { text: textToSend });
-                        await reply(`✅ Sent to *${targetJid.replace("@s.whatsapp.net", "")}*`);
+                        await reply(`✅ Sent to *${targetJid.replace("@s.whatsapp.net", "")}*\n${CONFIG.FOOTER}`);
                     } catch (err) {
-                        await reply(`❌ Send failed: ${err?.message || "error"}`);
+                        await reply(`❌ Send failed: ${err?.message || "error"}\n${CONFIG.FOOTER}`);
                     }
                     break;
                 }
 
                 case "pair": {
-                    await reply(`🔐 ${CONFIG.BOT_NAME} pairing website se hoti hai (server ka URL kholo).\n📱 Supports: *WhatsApp* & *WhatsApp Business*`);
+                    await reply(`🔐 ${CONFIG.BOT_NAME} pairing website se hoti hai (server ka URL kholo).\n📱 Supports: *WhatsApp* & *WhatsApp Business*\n${CONFIG.FOOTER}`);
                     break;
                 }
 
