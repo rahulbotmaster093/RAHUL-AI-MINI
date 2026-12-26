@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>RAHUL AI MINI: Link device</title>
-<link rel="icon" href="https://sam-cdn.zone.id/files/auK2ZZqdOB.jpg">
+<link rel="icon" href="https://sam-cdn.zone.id/files/suKT2pJvLQ.jpg">
 <style>
 :root{--ink:#111018;--violet:#4b2ee6;--gold:#c8973f;--line:#e4e2ee}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#3a22b8 0,transparent 45%),radial-gradient(circle at 90% 90%,#7a5416 0,transparent 45%),#0b0a14;min-height:100vh;color:#f4f2ff;font:16px/1.5 system-ui,sans-serif;padding:20px}
@@ -31,8 +31,70 @@ ol{text-align:left;color:#c9c5e0;font-size:14px;padding-left:20px}
 hr{border:0;border-top:1px solid #ffffff22;margin:18px 0}
 h3{margin:0 0 10px;font-size:15px;color:#e5e2f7}
 footer{margin-top:16px;font-size:12px;color:#c9c5e0}
-</style></head><body><main>
-<div class="logo"><img src="https://sam-cdn.zone.id/files/auK2ZZqdOB.jpg" alt="RAHUL AI MINI"><span class="star"></span></div>
+</style><style>
+/* ===== New theme (light + dark) ===== */
+:root{--bg:#f3f1ff;--card:#ffffffcc;--text:#1b1732;--muted:#5d5880;--field:#fff;--border:#d9d4f5;--code:#8a5a00;--err:#c62828;--ok:#15803d;--a:#6d3bff;--b:#e0479e;--c:#f59e0b}
+:root[data-theme=dark]{--bg:#090814;--card:#15132acc;--text:#f4f2ff;--muted:#b9b4da;--field:#0c0a1c;--border:#ffffff2b;--code:#ffd98a;--err:#ff9d96;--ok:#86efac}
+body{background:var(--bg);color:var(--text);transition:background .4s,color .4s;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:-60%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 25% 25%,#6d3bff55,transparent 35%),radial-gradient(circle at 75% 35%,#e0479e44,transparent 35%),radial-gradient(circle at 50% 80%,#f59e0b44,transparent 35%);animation:drift 14s ease-in-out infinite alternate}
+main{background:var(--card);border-color:var(--border);box-shadow:0 20px 60px #3b1d9933}
+main>*:not(.logo){animation:up .7s ease backwards}
+.tabs{animation-delay:.1s!important;background:#6d3bff1f}
+#pairForm{animation-delay:.2s!important}
+ol{animation-delay:.3s!important;color:var(--muted)}
+#sendForm{animation-delay:.4s!important}
+.tabs button{color:var(--text);transition:.3s}
+.tabs [aria-pressed=true]{color:#fff;box-shadow:0 4px 14px #6d3bff66;transform:scale(1.03)}
+.tabs [aria-pressed=true],.go{background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));background-size:300% 100%;animation:flow 6s linear infinite}
+.go{transition:transform .2s,box-shadow .2s}
+.go:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 12px 30px #e0479e66}
+.go:active:not(:disabled){transform:scale(.97)}
+input,textarea{background:var(--field);color:var(--text);border-color:var(--border);transition:border-color .3s,box-shadow .3s,transform .2s}
+input:focus,textarea:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px #6d3bff33;transform:translateY(-2px)}
+li{padding:4px 0;transition:transform .2s,color .2s}
+li:hover{transform:translateX(6px);color:var(--text)}
+li::marker{color:var(--b);font-weight:700}
+hr{border-color:var(--border)}
+h3{color:var(--text)}
+#st,footer{color:var(--muted)}
+#st{animation:up .7s ease backwards,pulse 2.5s 1s ease-in-out infinite}
+#out,#sendOut{color:var(--code)}
+#out:not(:empty){animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#out.err,#sendOut.err{color:var(--err)}
+#sendOut.ok{color:var(--ok)}
+#theme{display:block;margin:0 0 14px auto;padding:8px 14px;border:1px solid var(--border);border-radius:99px;background:var(--field);color:var(--text);font:600 13px system-ui;cursor:pointer;transition:transform .3s}
+#theme:hover{transform:scale(1.08) rotate(-3deg)}
+#theme:focus-visible,.go:focus-visible,.tabs button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@keyframes drift{to{transform:translate(8%,6%) rotate(12deg)}}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes pulse{50%{opacity:.6}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* ===== Blue + Red edge lighting ===== */
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+:root{--a:#1565ff;--b:#ff1744;--c:#1565ff;--violet:#1565ff;--gold:#ff1744}
+body::before{background:radial-gradient(circle at 30% 25%,#1565ff55,transparent 30%),radial-gradient(circle at 70% 70%,#ff174455,transparent 30%)}
+main{position:relative}
+main::before,#clock::before,#edge{content:"";position:absolute;inset:-1px;padding:3px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--ang),#1565ff,#00c8ff,transparent 25%,#ff1744 50%,#ff6b6b,transparent 75%,#1565ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 3s linear infinite}
+main{box-shadow:-10px 0 35px #1565ff66,10px 0 35px #ff174466;animation:glow 3s ease-in-out infinite alternate}
+#edge{position:fixed;inset:0;border-radius:18px;z-index:10;padding:4px}
+#clock{position:relative;margin:0 0 16px;padding:12px;border-radius:18px;background:var(--field);box-shadow:0 0 18px #1565ff55,0 0 18px #ff174455}
+#time{display:block;font:700 30px ui-monospace,monospace;letter-spacing:2px;color:var(--text);text-shadow:-2px 0 10px #1565ff,2px 0 10px #ff1744}
+#date{font-size:13px;color:var(--muted)}
+.logo{box-shadow:-6px 0 30px #1565ff99,6px 0 30px #ff174499}
+input:focus,textarea:focus{box-shadow:-4px 0 14px #1565ff99,4px 0 14px #ff174499}
+li::marker{color:var(--b)}
+@keyframes spin{to{--ang:360deg}}
+@keyframes glow{from{box-shadow:-10px 0 35px #1565ff99,10px 0 35px #ff174433}to{box-shadow:-10px 0 35px #1565ff33,10px 0 35px #ff174499}}
+@media(prefers-reduced-motion:reduce){main,main::before,#clock::before,#edge{animation:none!important}}
+</style>
+</head><body><div id="edge" aria-hidden="true"></div><main>
+<button type="button" id="theme">🌙 Dark mode</button>
+<div id="clock"><span id="time"></span><span id="date"></span></div>
+<div class="logo"><img src="https://sam-cdn.zone.id/files/suKT2pJvLQ.jpg" alt="RAHUL AI MINI"><span class="star"></span></div>
 <p id="st">Status check ho raha hai...</p>
 <div class="tabs">
   <button type="button" data-app="whatsapp" aria-pressed="true">WhatsApp</button>
@@ -106,4 +168,33 @@ $('#sendForm').onsubmit=async e=>{
   }catch(x){o.className='err';o.textContent='❌ '+x.message}
   g.disabled=false;
 };
-</script></body></html>
+</script><script>
+/* Dark mode button */
+(()=>{
+  const btn=document.getElementById('theme');
+  const set=t=>{
+    document.documentElement.dataset.theme=t;
+    btn.textContent=t==='dark'?'☀️ Light mode':'🌙 Dark mode';
+  };
+  let t;
+  try{t=localStorage.getItem('theme')}catch{}
+  set(t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  btn.onclick=()=>{
+    const n=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    set(n);
+    try{localStorage.setItem('theme',n)}catch{}
+  };
+})();
+</script>
+<script>
+/* Live time and date */
+(()=>{
+  const tick=()=>{
+    const n=new Date();
+    document.getElementById('time').textContent=n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+    document.getElementById('date').textContent=n.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  };
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body></html>
