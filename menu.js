@@ -1,3 +1,5 @@
+import { prepareWAMessageMedia, proto } from "@whiskeysockets/baileys";
+
 // 10 clean, mobile-friendly layouts x 10 minimal icons = 100 unique styles (.menustyle 1-100)
 const LAYOUTS = [
     ["╭─ *%T*", "│ %I %C", "╰──────────"],
@@ -135,4 +137,70 @@ export function renderMenu({
         : `${prefix}menustyle <1-100|random> · ${prefix}menusize <small|default|big>`;
 
     return [cardLines.join("\n"), ...blocks, footer].join("\n\n");
+}
+
+// ===================== MENU: SWIPE CARD (CAROUSEL) STYLE =====================
+const MENU2_IMAGE = "https://sam-cdn.zone.id/files/zLYtbiKppG.jpg";
+
+function smallCaps(text) {
+    const map = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ";
+    return String(text).replace(/[a-z]/gi, (c) => map[c.toLowerCase().charCodeAt(0) - 97]);
+}
+
+function menu2CardText(title, list, prefix) {
+    return [
+        `┌───⬟ ${smallCaps(title)} ${smallCaps("command list")} ⬟───`,
+        "",
+        ...list.map((c) => `│ ⬡ ${prefix}${smallCaps(c)}`),
+        "",
+        `│ ${smallCaps("total commands list")} : ${list.length}`,
+        "└────────────────⬟",
+    ].join("\n");
+}
+
+export async function sendMenu(sock, jid, {
+    name = "RAHUL AI MINI",
+    owner = "OWNER",
+    prefix = ".",
+    image = MENU2_IMAGE,
+    downloads = [],
+    categories = {},
+} = {}) {
+    const base = buildGroups(downloads, categories);
+    const listed = new Set(base.flatMap(([, list]) => list));
+    const main = ["menu", "menu2", "play", "song", "vv"].filter((c) => !listed.has(c));
+    // Motha category asel tar 20-20 che cards
+    const groups = [["MAIN", main], ...base]
+        .filter(([, list]) => list.length)
+        .flatMap(([title, list]) => Array.from({ length: Math.ceil(list.length / 20) }, (_, i) => [title, list.slice(i * 20, i * 20 + 20)]));
+    try {
+        const { imageMessage } = await prepareWAMessageMedia({ image: { url: image } }, { upload: sock.waUploadToServer });
+        // WhatsApp ek carousel madhe 10 cards paryant
+        for (let start = 0; start < groups.length; start += 10) {
+            const cards = groups.slice(start, start + 10).map(([title, list]) => ({
+                header: { hasMediaAttachment: true, imageMessage },
+                body: { text: menu2CardText(title, list, prefix) },
+                footer: { text: `${smallCaps("powered by")}\n${smallCaps(owner)}` },
+                nativeFlowMessage: { buttons: [] },
+            }));
+            const message = proto.Message.fromObject({
+                interactiveMessage: {
+                    body: { text: smallCaps(name) },
+                    carouselMessage: { cards, messageVersion: 1 },
+                },
+            });
+            await sock.relayMessage(jid, message, {
+                additionalNodes: [{
+                    tag: "biz",
+                    attrs: {},
+                    content: [{ tag: "interactive", attrs: { type: "native_flow", v: "1" }, content: [{ tag: "native_flow", attrs: { v: "9", name: "mixed" } }] }],
+                }],
+            });
+        }
+    } catch (err) {
+        console.log("[MENU] Carousel failed:", err?.message || err);
+        const caption = groups.map(([title, list]) => menu2CardText(title, list, prefix)).join("\n\n");
+        try { await sock.sendMessage(jid, { image: { url: image }, caption }); }
+        catch { await sock.sendMessage(jid, { text: caption }); }
+    }
 }
