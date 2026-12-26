@@ -91,6 +91,17 @@ li::marker{color:var(--b)}
 @keyframes glow{from{box-shadow:-10px 0 35px #1565ff99,10px 0 35px #ff174433}to{box-shadow:-10px 0 35px #1565ff33,10px 0 35px #ff174499}}
 @media(prefers-reduced-motion:reduce){main,main::before,#clock::before,#edge{animation:none!important}}
 </style>
+<style>
+/* ===== Welcome + Thanks banner ===== */
+.banner{width:min(92vw,400px);padding:0;border:0;border-radius:28px;background:transparent;color:var(--text);overflow:visible}
+.banner::backdrop{background:#05040cee}
+.banner[open]{animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+.card{position:relative;padding:34px 22px;border-radius:28px;background:var(--field);text-align:center;box-shadow:-12px 0 45px #1565ff99,12px 0 45px #ff174499;cursor:pointer}
+.card::before{content:"";position:absolute;inset:0;padding:4px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--ang),#1565ff,#00c8ff,transparent 25%,#ff1744 50%,#ff6b6b,transparent 75%,#1565ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 2.5s linear infinite}
+.card img{display:block;width:100%;margin-bottom:18px;border-radius:16px}
+.card h2{margin:0 0 6px;font-size:17px;letter-spacing:2px;color:var(--muted)}
+.card strong{display:block;margin-bottom:22px;font-size:32px;line-height:1.2;background:linear-gradient(90deg,#1565ff,#ff1744,#1565ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 4s linear infinite}
+</style>
 </head><body><div id="edge" aria-hidden="true"></div><main>
 <button type="button" id="theme">🌙 Dark mode</button>
 <div id="clock"><span id="time"></span><span id="date"></span></div>
@@ -115,14 +126,31 @@ li::marker{color:var(--b)}
 <hr>
 <h3>Send Test Message (WA / WA Business)</h3>
 <form id="sendForm">
-  <input id="snum" inputmode="tel" placeholder="Recipient number, e.g. 919356730236" required>
+  <input id="snum" inputmode="tel" placeholder="Recipient number, e.g. 919089659697" required>
   <textarea id="smsg" placeholder="Hello from RAHUL AI MINI!" required></textarea>
   <input id="skey" type="password" placeholder="Pair key (same as above)" required>
   <button class="go" type="submit">Send Message</button>
 </form>
 <div id="sendOut" aria-live="polite"></div>
 <footer>powered by rahul master · Owner: RAHUL MASTER</footer>
-</main><script>
+</main>
+<dialog class="banner" id="welcome">
+  <div class="card">
+    <img src="https://sam-cdn.zone.id/files/suKT2pJvLQ.jpg" alt="" onerror="this.remove()">
+    <h2>WELCOME TO MY</h2>
+    <strong>RAHUL AI MINI</strong>
+    <button type="button" class="go">Start</button>
+  </div>
+</dialog>
+<dialog class="banner" id="thanks">
+  <div class="card">
+    <img src="https://sam-cdn.zone.id/files/suKT2pJvLQ.jpg" alt="" onerror="this.remove()">
+    <h2>THANKS FOR USING MY BOT</h2>
+    <strong>RAHUL AI MINI</strong>
+    <button type="button" class="go">OK</button>
+  </div>
+</dialog>
+<script>
 const $=s=>document.querySelector(s),tabs=document.querySelectorAll('.tabs button');
 let activeApp='whatsapp';
 tabs.forEach(b=>b.onclick=()=>{
@@ -195,6 +223,23 @@ $('#sendForm').onsubmit=async e=>{
     document.getElementById('date').textContent=n.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   };
   tick();setInterval(tick,1000);
+})();
+</script>
+<script>
+/* Welcome banner on open, thanks banner after connect */
+(()=>{
+  const welcome=document.getElementById('welcome'),thanks=document.getElementById('thanks'),st=document.getElementById('st');
+  [welcome,thanks].forEach(d=>d.onclick=()=>d.close());
+  welcome.showModal();
+  let waiting=false;
+  new MutationObserver(()=>{
+    if(st.textContent.startsWith('🟡'))waiting=true;
+    if(st.textContent.startsWith('🟢')&&waiting){
+      waiting=false;
+      if(welcome.open)welcome.close();
+      thanks.showModal();
+    }
+  }).observe(st,{childList:true});
 })();
 </script>
 </body></html>
