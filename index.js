@@ -1,4 +1,4 @@
-import { renderMenu } from "./menu.js";
+import { renderMenu, sendMenu } from "./menu.js";
 import { startWeb } from "./web.js";
 import { loadPlugins, plugins, commandList, pluginCategories } from "./plugins.js";
 import { resolveMedia } from "./plugins/downloader.js";
@@ -810,17 +810,14 @@ async function startBot() {
 
             switch (cmd) {
                 case "menu": {
-                    const senderName = typeof msg.pushName === "string" ? msg.pushName.trim() : "";
-                    const text = buildMenuByStyle(settings.menuStyle, null, senderName);
-                    if (settings.menuSize === "small") {
-                        await reply(text);
-                    } else {
-                        try {
-                            await sock.sendMessage(remoteJid, { image: { url: CONFIG.MENU_IMAGE }, caption: text }, { quoted: msg });
-                        } catch {
-                            await reply(text);
-                        }
-                    }
+                    await sendMenu(sock, remoteJid, {
+                        name: CONFIG.BOT_NAME,
+                        owner: CONFIG.OWNER_NAME,
+                        prefix: CONFIG.PREFIX,
+                        image: CONFIG.MENU_IMAGE,
+                        downloads: commandList,
+                        categories: pluginCategories,
+                    });
                     break;
                 }
 
