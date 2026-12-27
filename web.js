@@ -1,8 +1,5 @@
 import fs from "fs";
 import http from "http";
-import crypto from "crypto";
-
-const hash = (s) => crypto.createHash("sha256").update(String(s)).digest();
 
 async function readJsonBody(req, limit = 4096) {
     let raw = "";
@@ -24,7 +21,7 @@ async function readJsonBody(req, limit = 4096) {
 }
 
 export function startWeb({ port, getSock, setTargetApp, requestPairingCodeFor, sendMessageTo, status }) {
-    let fails = 0, resetAt = 0, lastPair = 0;
+    let lastPair = 0;
     const json = (res, code, body) => {
         res.writeHead(code, { "Content-Type": "application/json" });
         res.end(JSON.stringify(body));
@@ -32,28 +29,6 @@ export function startWeb({ port, getSock, setTargetApp, requestPairingCodeFor, s
     const asset = (res, file, type) => {
         res.writeHead(200, { "Content-Type": type });
         res.end(fs.readFileSync(new URL(`./public/${file}`, import.meta.url)));
-    };
-
-    const checkAuth = (key, res) => {
-        const secret = process.env.PAIR_KEY;
-        if (!secret) {
-            json(res, 403, { error: "Server par PAIR_KEY set karo (.env me)" });
-            return false;
-        }
-        if (Date.now() > resetAt) {
-            fails = 0;
-            resetAt = Date.now() + 600000;
-        }
-        if (fails >= 5) {
-            json(res, 429, { error: "10 minute baad try karo" });
-            return false;
-        }
-        if (!crypto.timingSafeEqual(hash(key || ""), hash(secret))) {
-            fails++;
-            json(res, 401, { error: "Pair key galat hai" });
-            return false;
-        }
-        return true;
     };
 
     const server = http.createServer(async (req, res) => {
@@ -64,8 +39,7 @@ export function startWeb({ port, getSock, setTargetApp, requestPairingCodeFor, s
 
         if (reqPath === "/api/pair" && req.method === "POST") {
             try {
-                const { number, key, app } = await readJsonBody(req);
-                if (!checkAuth(key, res)) return;
+                const { number, app } = await readJsonBody(req);
 
                 const cleanApp = String(app || "whatsapp").toLowerCase() === "business" ? "business" : "whatsapp";
                 setTargetApp?.(cleanApp);
@@ -94,8 +68,7 @@ export function startWeb({ port, getSock, setTargetApp, requestPairingCodeFor, s
 
         if (reqPath === "/api/send" && req.method === "POST") {
             try {
-                const { number, message, key } = await readJsonBody(req);
-                if (!checkAuth(key, res)) return;
+                const { number, message } = await readJsonBody(req);
                 const text = String(message || "").trim();
                 if (!text) return json(res, 400, { error: "Message likho" });
                 const digits = String(number || "").replace(/\D/g, "");
