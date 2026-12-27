@@ -102,6 +102,24 @@ li::marker{color:var(--b)}
 .card h2{margin:0 0 6px;font-size:17px;letter-spacing:2px;color:var(--muted)}
 .card strong{display:block;margin-bottom:22px;font-size:32px;line-height:1.2;background:linear-gradient(90deg,#1565ff,#ff1744,#1565ff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 4s linear infinite}
 </style>
+<style>
+/* ===== Copy Code button + animations ===== */
+.code-box{position:relative;display:none;flex-direction:column;align-items:center;gap:10px;margin:14px 0;padding:16px 14px;border-radius:18px;background:var(--field);box-shadow:-6px 0 24px #1565ff55,6px 0 24px #ff174455;animation:codeReveal .45s cubic-bezier(.2,1.5,.4,1)}
+.code-box.show{display:flex}
+.code-box::before{content:"";position:absolute;inset:0;padding:2px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--ang),#1565ff,#00c8ff,transparent 25%,#ff1744 50%,#ff6b6b,transparent 75%,#1565ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 3s linear infinite}
+.code-box #out{margin:0;min-height:auto}
+#copyBtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border:0;border-radius:999px;background:linear-gradient(90deg,#1565ff,#ff1744,#1565ff);background-size:240% 100%;color:#fff;font:700 14px system-ui;letter-spacing:.6px;cursor:pointer;box-shadow:0 6px 20px #1565ff66,0 0 16px #ff174455;animation:flow 4s linear infinite;transition:transform .2s,box-shadow .25s}
+#copyBtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fff8 50%,transparent 65%);transform:translateX(-120%);animation:copyShine 3.2s ease-in-out infinite}
+#copyBtn:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 10px 26px #1565ff88,0 0 22px #ff174488}
+#copyBtn:active{transform:scale(.95)}
+#copyBtn.copied{background:linear-gradient(90deg,#10b981,#00c8ff);background-size:100% 100%;animation:copyPop .45s cubic-bezier(.2,1.6,.4,1)}
+#copyBtn.copied::after{animation:none}
+#copyBtn:focus-visible{outline:3px solid #00c8ff;outline-offset:2px}
+@keyframes codeReveal{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes copyShine{0%,65%{transform:translateX(-120%)}100%{transform:translateX(140%)}}
+@keyframes copyPop{0%{transform:scale(.9)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.code-box,.code-box::before,#copyBtn,#copyBtn::after{animation:none!important;transition:none!important}}
+</style>
 </head><body><div id="edge" aria-hidden="true"></div><main>
 <button type="button" id="theme">🌙 Dark mode</button>
 <div id="clock"><span id="time"></span><span id="date"></span></div>
@@ -115,7 +133,10 @@ li::marker{color:var(--b)}
   <input id="num" inputmode="tel" placeholder="Number with country code, e.g. 919356730236" required>
   <button class="go">Get pairing code</button>
 </form>
-<div id="out" aria-live="polite" title="Click to copy"></div>
+<div class="code-box" id="codeBox">
+  <div id="out" aria-live="polite" title="Click to copy"></div>
+  <button type="button" id="copyBtn">📋 Copy Code</button>
+</div>
 <ol>
   <li><b class="app">WhatsApp</b> kholo</li>
   <li>Menu ya Settings me <b>Linked devices</b> par jao</li>
@@ -150,7 +171,7 @@ li::marker{color:var(--b)}
 </dialog>
 <script>
 const $=s=>document.querySelector(s),tabs=document.querySelectorAll('.tabs button');
-let activeApp='whatsapp';
+let activeApp='whatsapp',copyTimer=null;
 tabs.forEach(b=>b.onclick=()=>{
   activeApp=b.dataset.app;
   tabs.forEach(t=>t.setAttribute('aria-pressed',t===b));
@@ -168,18 +189,50 @@ async function checkStatus(){
   }
 }
 checkStatus();setInterval(checkStatus,8000);
+async function copyPairCode(){
+  const o=$('#out'),btn=$('#copyBtn');
+  if(o.className==='err'||!o.textContent)return;
+  const raw=o.textContent.replaceAll('-','').trim();
+  try{
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(raw);
+    }else{
+      const ta=document.createElement('textarea');
+      ta.value=raw;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();
+    }
+    btn.classList.remove('copied');
+    void btn.offsetWidth;
+    btn.classList.add('copied');
+    btn.textContent='✅ Copied!';
+    clearTimeout(copyTimer);
+    copyTimer=setTimeout(()=>{btn.classList.remove('copied');btn.textContent='📋 Copy Code';},1800);
+  }catch{
+    btn.textContent='❌ Copy failed';
+    clearTimeout(copyTimer);
+    copyTimer=setTimeout(()=>{btn.textContent='📋 Copy Code';},1800);
+  }
+}
 $('#pairForm').onsubmit=async e=>{
   e.preventDefault();
-  const o=$('#out'),g=$('#pairForm .go');g.disabled=true;o.className='';o.textContent='…';
+  const o=$('#out'),box=$('#codeBox'),btn=$('#copyBtn'),g=$('#pairForm .go');
+  g.disabled=true;o.className='';o.textContent='…';
+  box.classList.remove('show');btn.style.display='none';
   try{
     const r=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({number:$('#num').value,app:activeApp})});
     const d=await r.json();
     if(!d.code)throw Error(d.error||'Pairing failed');
     o.textContent=d.formatted||(d.code.match(/.{1,4}/g)||[d.code]).join('-');
-  }catch(x){o.className='err';o.textContent=x.message}
+    box.classList.remove('show');void box.offsetWidth;
+    box.classList.add('show');btn.style.display='inline-flex';btn.textContent='📋 Copy Code';
+  }catch(x){
+    o.className='err';o.textContent=x.message;
+    box.classList.add('show');btn.style.display='none';
+  }
   g.disabled=false;
 };
-$('#out').onclick=e=>{if(!e.target.className&&e.target.textContent)navigator.clipboard?.writeText(e.target.textContent.replaceAll('-',''))};
+$('#out').onclick=copyPairCode;
+$('#copyBtn').onclick=copyPairCode;
 $('#sendForm').onsubmit=async e=>{
   e.preventDefault();
   const o=$('#sendOut'),g=$('#sendForm .go');g.disabled=true;o.className='';o.textContent='Sending…';
